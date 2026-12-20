@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BkSabwWG.js";var t=e(),n=({error:e})=>(0,t.jsx)(`div`,{className:`p-10 text-center`,role:`alert`,children:e instanceof Error?e.message:String(e)});export{n as errorComponent};
