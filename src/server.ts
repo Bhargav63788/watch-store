@@ -44,12 +44,42 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function applyWorkerEnv(env: unknown) {
+  if (!env || typeof env !== "object") return;
+  const target = globalThis.process?.env;
+  if (!target) return;
+  for (const [key, value] of Object.entries(env)) {
+    if (typeof value !== "string" || !value) continue;
+    try {
+      if (!target[key]) target[key] = value;
+    } catch {
+      // Some hosts freeze process.env. The request still continues with the existing values.
+    }
+  }
+  const aliases: Array<[string, string]> = [
+    ["VITE_SUPABASE_URL", "SUPABASE_URL"],
+    ["SUPABASE_URL", "VITE_SUPABASE_URL"],
+    ["VITE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEY"],
+    ["SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_PUBLISHABLE_KEY"],
+  ];
+  for (const [from, to] of aliases) {
+    if (target[from] && !target[to]) {
+      try {
+        target[to] = target[from];
+      } catch {
+        // Ignore read-only env.
+      }
+    }
+  }
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      applyWorkerEnv(env);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

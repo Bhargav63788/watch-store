@@ -4,9 +4,30 @@ import type { Database } from "@/integrations/supabase/types";
 import { requireAdmin } from "@/lib/admin-access.server";
 import { findAdminSection, isAdminPath } from "@/lib/admin-sections";
 
-function clientFor(userId: string | null, role: boolean | null, roleError: object | null = null, confirmed = true) {
+function clientFor(
+  userId: string | null,
+  role: boolean | null,
+  roleError: object | null = null,
+  confirmed = true,
+) {
   const rpc = vi.fn().mockResolvedValue({ data: role, error: roleError });
-  const client = { auth: { getUser: vi.fn().mockResolvedValue({ data: { user: userId ? { id: userId, email: "admin@example.com", email_confirmed_at: confirmed ? "2026-12-08T00:00:00Z" : null } : null }, error: null }) }, rpc };
+  const client = {
+    auth: {
+      getUser: vi.fn().mockResolvedValue({
+        data: {
+          user: userId
+            ? {
+                id: userId,
+                email: "admin@example.com",
+                email_confirmed_at: confirmed ? "2026-12-08T00:00:00Z" : null,
+              }
+            : null,
+        },
+        error: null,
+      }),
+    },
+    rpc,
+  };
   return { client: client as unknown as SupabaseClient<Database>, rpc };
 }
 
@@ -48,7 +69,16 @@ describe("admin namespace", () => {
     expect(isAdminPath("/account")).toBe(false);
     expect(isAdminPath("/administrator")).toBe(false);
   });
-  it.each(["products", "orders", "customers", "payments", "inventory", "delivery", "offers", "reports"])("includes the required %s admin view", (slug) => {
+  it.each([
+    "products",
+    "orders",
+    "customers",
+    "payments",
+    "inventory",
+    "delivery",
+    "offers",
+    "reports",
+  ])("includes the required %s admin view", (slug) => {
     expect(findAdminSection(slug)?.slug).toBe(slug);
   });
   it("rejects an unknown administration section", () => {

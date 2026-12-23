@@ -21,7 +21,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { adminSections } from "@/lib/admin-sections";
 import { pendingAdminOrdersOptions } from "@/lib/admin-query";
-import { isAdminDemoMode } from "@/lib/admin-demo-mode";
+import { clearOwnerAdminSession, usesLocalAdminWorkspace } from "@/lib/admin-session";
 import { toast } from "sonner";
 
 const icons = {
@@ -47,7 +47,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
     ...pendingAdminOrdersOptions,
     refetchInterval: 20_000,
   });
-  const visibleSections = isAdminDemoMode
+  const localAdmin = usesLocalAdminWorkspace();
+  const visibleSections = localAdmin
     ? adminSections.filter((section) => section.slug === "orders")
     : adminSections;
   const knownOrderIds = useRef<Set<string> | null>(null);
@@ -78,7 +79,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
     try {
       await queryClient.cancelQueries();
       queryClient.clear();
-      if (!isAdminDemoMode) {
+      const local = usesLocalAdminWorkspace();
+      clearOwnerAdminSession();
+      if (!local) {
         const { error: signOutError } = await supabase.auth.signOut();
         if (signOutError) throw signOutError;
       }
@@ -114,7 +117,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
           <ShieldCheck className="h-4 w-4 text-primary" />
           <span className="hidden sm:inline">
-            {isAdminDemoMode ? "Local order demo" : "Administration"}
+            {localAdmin ? "Local order demo" : "Administration"}
           </span>
         </span>
       </header>
@@ -123,9 +126,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           className={`${open ? "flex" : "hidden"} fixed inset-y-20 left-0 z-40 w-64 flex-col border-r border-border bg-card p-4 lg:static lg:flex lg:shrink-0`}
         >
           <p className="px-3 pb-4 pt-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            {isAdminDemoMode ? "Demo workspace" : "Store workspace"}
+            {localAdmin ? "Demo workspace" : "Store workspace"}
           </p>
-          {isAdminDemoMode && (
+          {localAdmin && (
             <p className="px-3 pb-3 text-xs leading-relaxed text-muted-foreground">
               Test orders are stored only in this browser.
             </p>
@@ -136,7 +139,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </p>
           )}
           <nav aria-label="Admin navigation" className="space-y-1">
-            {!isAdminDemoMode && (
+            {!localAdmin && (
               <Button
                 asChild
                 variant={pathname === "/admin/dashboard" ? "default" : "ghost"}
@@ -192,7 +195,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               onClick={() => void signOut()}
             >
               <LogOut />
-              {signingOut ? "Signing out…" : isAdminDemoMode ? "Exit demo" : "Sign out"}
+              {signingOut ? "Signing out…" : localAdmin ? "Exit demo" : "Sign out"}
             </Button>
             <p className="mt-4 px-3 text-[10px] text-muted-foreground">GAJANANA · Gajanana Group</p>
           </div>

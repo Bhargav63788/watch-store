@@ -1,11 +1,11 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { getAdminStatus } from "@/lib/auth.functions";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { isAdminDemoMode } from "@/lib/admin-demo-mode";
+import { requestHasOwnerAdminSession } from "@/lib/admin-session.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ location }) => {
-    if (isAdminDemoMode) {
+    if (await requestHasOwnerAdminSession()) {
       if (location.pathname === "/admin" || location.pathname === "/admin/") {
         throw redirect({
           to: "/admin/$section",
@@ -21,5 +21,9 @@ export const Route = createFileRoute("/_authenticated/admin")({
       throw redirect({ to: "/admin/dashboard", replace: true });
     }
   },
-  component: () => <AdminShell><Outlet /></AdminShell>,
+  component: () => (
+    <AdminShell>
+      <Outlet />
+    </AdminShell>
+  ),
 });

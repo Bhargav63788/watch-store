@@ -16,7 +16,7 @@ export function safeRedirectPath(value: unknown, fallback = "/account"): string 
     value.startsWith("/") &&
     !value.startsWith("//") &&
     !value.includes("\\") &&
-    !/[\u0000-\u001f]/.test(value)
+    !Array.from(value).some((character) => character.charCodeAt(0) <= 0x1f)
   ) {
     return value;
   }

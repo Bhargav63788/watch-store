@@ -20,15 +20,23 @@ export const Route = createFileRoute("/search")({
   head: () => ({
     meta: [
       { title: "Search – GAJANANA" },
-      { name: "description", content: "Search watches, sunglasses, Prestige cookware, and Wildcraft bags at GAJANANA." },
+      {
+        name: "description",
+        content: "Search watches, sunglasses, Prestige cookware, and Wildcraft bags at GAJANANA.",
+      },
       { property: "og:title", content: "Search – GAJANANA" },
-      { property: "og:description", content: "Find genuine branded products stocked by Gajanana Group." },
+      {
+        property: "og:description",
+        content: "Find genuine branded products stocked by Gajanana Group.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   errorComponent: ({ error }) => (
-    <div className="p-10 text-center" role="alert">{error instanceof Error ? error.message : String(error)}</div>
+    <div className="p-10 text-center" role="alert">
+      {error instanceof Error ? error.message : String(error)}
+    </div>
   ),
   notFoundComponent: () => <div className="p-10 text-center">No results found.</div>,
   component: SearchPage,
@@ -41,7 +49,11 @@ function SearchPage() {
   return (
     <CatalogBrowser
       title={q ? `Results for “${q}”` : "All Products"}
-      subtitle={q ? `${data.products.length} matching item(s) in our catalogue` : "Browse the complete GAJANANA catalogue"}
+      subtitle={
+        q
+          ? `${data.products.length} matching item(s) in our catalogue`
+          : "Browse the complete GAJANANA catalogue"
+      }
       products={data.products}
     />
   );

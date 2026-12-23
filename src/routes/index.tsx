@@ -20,12 +20,14 @@ export const Route = createFileRoute("/")({
       { title: "GAJANANA – A World of Trusted Brands" },
       {
         name: "description",
-        content: "Discover genuine watches, sunglasses, Prestige kitchenware, and Wildcraft travel bags stocked directly by Gajanana Group.",
+        content:
+          "Discover genuine watches, sunglasses, Prestige kitchenware, and Wildcraft travel bags stocked directly by Gajanana Group.",
       },
       { property: "og:title", content: "GAJANANA – A World of Trusted Brands" },
       {
         property: "og:description",
-        content: "Shop watches, sunglasses, kitchen essentials and travel accessories from brands you trust.",
+        content:
+          "Shop watches, sunglasses, kitchen essentials and travel accessories from brands you trust.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "GAJANANA" },
@@ -33,12 +35,23 @@ export const Route = createFileRoute("/")({
       { name: "twitter:title", content: "GAJANANA – A World of Trusted Brands" },
       {
         name: "twitter:description",
-        content: "Shop watches, sunglasses, kitchen essentials and travel accessories from brands you trust.",
+        content:
+          "Shop watches, sunglasses, kitchen essentials and travel accessories from brands you trust.",
       },
-      ...(loaderData?.banners.find((banner) => banner.placement === "hero")?.image_url.startsWith("https://")
+      ...(loaderData?.banners
+        .find((banner) => banner.placement === "hero")
+        ?.image_url.startsWith("https://")
         ? [
-            { property: "og:image", content: loaderData.banners.find((banner) => banner.placement === "hero")?.image_url ?? "" },
-            { name: "twitter:image", content: loaderData.banners.find((banner) => banner.placement === "hero")?.image_url ?? "" },
+            {
+              property: "og:image",
+              content:
+                loaderData.banners.find((banner) => banner.placement === "hero")?.image_url ?? "",
+            },
+            {
+              name: "twitter:image",
+              content:
+                loaderData.banners.find((banner) => banner.placement === "hero")?.image_url ?? "",
+            },
           ]
         : []),
     ],
@@ -46,7 +59,9 @@ export const Route = createFileRoute("/")({
   errorComponent: ({ error }) => (
     <div className="mx-auto max-w-xl px-4 py-16 text-center" role="alert">
       <h1 className="text-2xl font-bold text-primary">Unable to load the store</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {error instanceof Error ? error.message : String(error)}
+      </p>
     </div>
   ),
   notFoundComponent: () => <div className="p-10 text-center">Storefront not found.</div>,
@@ -59,11 +74,14 @@ function Index() {
 
   const heroBanner = banners.find((b) => b.placement === "hero");
   const companyBanners = banners.filter((b) => b.placement === "company_ad");
-  const advertisementBanners = companyBanners.length > 0 ? companyBanners : banners.filter((b) => b.placement === "promo");
+  const advertisementBanners =
+    companyBanners.length > 0 ? companyBanners : banners.filter((b) => b.placement === "promo");
   const bestSellers = products.filter((p) => p.is_bestseller).slice(0, 4);
   const trending = products.filter((p) => p.is_trending).slice(0, 4);
   const newArrivals = products.filter((p) => p.is_new_arrival).slice(0, 4);
-  const specialOffers = products.filter((p) => getDiscountPercent(p.mrp, p.selling_price) >= 15).slice(0, 4);
+  const specialOffers = products
+    .filter((p) => getDiscountPercent(p.mrp, p.selling_price) >= 15)
+    .slice(0, 4);
 
   return (
     <div>
@@ -131,7 +149,10 @@ function Index() {
       <section className="mx-auto max-w-7xl px-4 py-10">
         <div className="flex items-end justify-between">
           <h2 className="text-2xl font-bold text-primary sm:text-3xl">Shop by Category</h2>
-          <Link to="/categories" className="text-xs font-semibold uppercase tracking-wider text-primary hover:underline">
+          <Link
+            to="/categories"
+            className="text-xs font-semibold uppercase tracking-wider text-primary hover:underline"
+          >
             View All
           </Link>
         </div>
@@ -153,7 +174,9 @@ function Index() {
               </div>
               <div className="p-3">
                 <p className="font-display text-lg font-bold text-primary">{cat.name}</p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{cat.description}</p>
+                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                  {cat.description}
+                </p>
               </div>
             </Link>
           ))}
@@ -185,7 +208,11 @@ function Index() {
       <section className="mx-auto max-w-7xl px-4 py-10">
         <div className="flex items-end justify-between">
           <h2 className="text-2xl font-bold text-primary sm:text-3xl">Best Sellers</h2>
-          <Link to="/c/$category" params={{ category: "watches" }} className="text-xs font-semibold uppercase tracking-wider text-primary hover:underline">
+          <Link
+            to="/c/$category"
+            params={{ category: "watches" }}
+            className="text-xs font-semibold uppercase tracking-wider text-primary hover:underline"
+          >
             Explore
           </Link>
         </div>
@@ -236,14 +263,33 @@ function Index() {
           <h2 className="text-2xl font-bold text-primary sm:text-3xl">Why Shop with GAJANANA</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              { icon: ShieldCheck, title: "100% Genuine Stock", desc: "Own-inventory retail by Gajanana Group — never third-party marketplace listings." },
-              { icon: CheckCircle2, title: "Official GST Billing", desc: "Billed directly by Sri Gajanana Times, Enterprises, or Associates." },
-              { icon: Truck, title: "Bengaluru Own Delivery", desc: "Handled by our own delivery team across serviceable Bengaluru PIN codes." },
-              { icon: CreditCard, title: "Secure Online Payments", desc: "UPI, debit & credit cards, and net banking. No Cash on Delivery." },
+              {
+                icon: ShieldCheck,
+                title: "100% Genuine Stock",
+                desc: "Own-inventory retail by Gajanana Group — never third-party marketplace listings.",
+              },
+              {
+                icon: CheckCircle2,
+                title: "Official GST Billing",
+                desc: "Billed directly by Sri Gajanana Times, Enterprises, or Associates.",
+              },
+              {
+                icon: Truck,
+                title: "Bengaluru Own Delivery",
+                desc: "Handled by our own delivery team across serviceable Bengaluru PIN codes.",
+              },
+              {
+                icon: CreditCard,
+                title: "Secure Online Payments",
+                desc: "UPI, debit & credit cards, and net banking. No Cash on Delivery.",
+              },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="rounded-lg border border-border bg-surface-subtle p-4">
+                <div
+                  key={item.title}
+                  className="rounded-lg border border-border bg-surface-subtle p-4"
+                >
                   <Icon className="h-6 w-6 text-primary" />
                   <p className="mt-3 text-sm font-semibold text-primary">{item.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
@@ -252,7 +298,8 @@ function Index() {
             })}
           </div>
           <p className="mt-6 text-xs text-muted-foreground">
-            Note: Starter listings marked “Sample” are placeholder SKUs for previewing the catalogue and can be replaced with your live inventory.
+            Note: Starter listings marked “Sample” are placeholder SKUs for previewing the catalogue
+            and can be replaced with your live inventory.
           </p>
         </div>
       </section>

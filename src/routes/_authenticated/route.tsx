@@ -1,11 +1,15 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminDemoMode } from "@/lib/admin-demo-mode";
+import { requestHasOwnerAdminSession } from "@/lib/admin-session.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ location }) => {
-    if (isAdminDemoMode) {
+    if (
+      isAdminDemoMode ||
+      (location.pathname.startsWith("/admin") && (await requestHasOwnerAdminSession()))
+    ) {
       if (location.pathname.startsWith("/admin")) return;
       const { getDemoCustomerEmail } = await import("@/lib/customer-demo-auth");
       if (getDemoCustomerEmail()) return;

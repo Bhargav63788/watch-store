@@ -13,7 +13,12 @@ interface CatalogBrowserProps {
   hideBrandFilter?: boolean;
 }
 
-export function CatalogBrowser({ title, subtitle, products, hideBrandFilter = false }: CatalogBrowserProps) {
+export function CatalogBrowser({
+  title,
+  subtitle,
+  products,
+  hideBrandFilter = false,
+}: CatalogBrowserProps) {
   const [selectedBrands, setSelectedBrands] = React.useState<string[]>([]);
   const [maxPrice, setMaxPrice] = React.useState<number>(20000);
   const [minDiscount, setMinDiscount] = React.useState<number>(0);
@@ -47,7 +52,9 @@ export function CatalogBrowser({ title, subtitle, products, hideBrandFilter = fa
   }, [products, selectedBrands, maxPrice, minDiscount, inStockOnly, sortBy]);
 
   function toggleBrand(slug: string) {
-    setSelectedBrands((prev) => (prev.includes(slug) ? prev.filter((b) => b !== slug) : [...prev, slug]));
+    setSelectedBrands((prev) =>
+      prev.includes(slug) ? prev.filter((b) => b !== slug) : [...prev, slug],
+    );
   }
 
   function resetFilters() {
@@ -58,7 +65,10 @@ export function CatalogBrowser({ title, subtitle, products, hideBrandFilter = fa
   }
 
   const activeFilterCount =
-    selectedBrands.length + (maxPrice < 20000 ? 1 : 0) + (minDiscount > 0 ? 1 : 0) + (inStockOnly ? 1 : 0);
+    selectedBrands.length +
+    (maxPrice < 20000 ? 1 : 0) +
+    (minDiscount > 0 ? 1 : 0) +
+    (inStockOnly ? 1 : 0);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:py-8">

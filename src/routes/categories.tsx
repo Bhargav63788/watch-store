@@ -13,15 +13,23 @@ export const Route = createFileRoute("/categories")({
   head: () => ({
     meta: [
       { title: "Categories & Brands – GAJANANA" },
-      { name: "description", content: "Browse all shopping categories and trusted brands at GAJANANA." },
+      {
+        name: "description",
+        content: "Browse all shopping categories and trusted brands at GAJANANA.",
+      },
       { property: "og:title", content: "Categories & Brands – GAJANANA" },
-      { property: "og:description", content: "Watches, sunglasses, Prestige kitchenware, and Wildcraft travel gear." },
+      {
+        property: "og:description",
+        content: "Watches, sunglasses, Prestige kitchenware, and Wildcraft travel gear.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   errorComponent: ({ error }) => (
-    <div className="p-10 text-center" role="alert">{error instanceof Error ? error.message : String(error)}</div>
+    <div className="p-10 text-center" role="alert">
+      {error instanceof Error ? error.message : String(error)}
+    </div>
   ),
   notFoundComponent: () => <div className="p-10 text-center">Not found.</div>,
   component: CategoriesDirectoryPage,
@@ -42,7 +50,12 @@ function CategoriesDirectoryPage() {
             className="overflow-hidden rounded-lg border border-border bg-card hover:shadow-md"
           >
             <div className="aspect-[4/3] bg-surface-subtle">
-              <img src={cat.image_url} alt={cat.name} loading="lazy" className="h-full w-full object-cover" />
+              <img
+                src={cat.image_url}
+                alt={cat.name}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
             </div>
             <div className="p-3">
               <p className="font-display text-lg font-bold text-primary">{cat.name}</p>

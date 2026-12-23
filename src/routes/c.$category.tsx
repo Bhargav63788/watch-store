@@ -37,13 +37,17 @@ export const Route = createFileRoute("/c/$category")({
   errorComponent: ({ error }) => (
     <div className="mx-auto max-w-xl px-4 py-16 text-center" role="alert">
       <h1 className="text-2xl font-bold text-primary">Unable to load category</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {error instanceof Error ? error.message : String(error)}
+      </p>
     </div>
   ),
   notFoundComponent: () => (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       <h1 className="text-2xl font-bold text-primary">Category not found</h1>
-      <p className="mt-2 text-sm text-muted-foreground">This category does not exist or is no longer active.</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        This category does not exist or is no longer active.
+      </p>
     </div>
   ),
   component: CategoryPage,

@@ -1,3 +1,7 @@
-export function validateAdminDemoCredentials(username: string, password: string): boolean {
-  return username.trim() === "Admin" && password === "admin123";
+export function validateAdminDemoCredentials(
+  username: string,
+  password: string,
+  allowLocalDemo: boolean,
+): boolean {
+  return allowLocalDemo && username.trim().toLowerCase() === "admin" && password === "admin123";
 }

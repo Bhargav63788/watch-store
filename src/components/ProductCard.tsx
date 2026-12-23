@@ -26,7 +26,9 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         <button
           type="button"
           onClick={() => toggleWishlist(product)}
-          aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+          aria-label={
+            wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`
+          }
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-card/90 text-primary shadow-sm transition-colors hover:bg-card"
         >
           <Heart className={`h-4 w-4 ${wishlisted ? "fill-destructive text-destructive" : ""}`} />
@@ -60,9 +62,13 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         </Link>
 
         <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-          <span className="text-base font-bold text-primary">{formatINR(product.selling_price)}</span>
+          <span className="text-base font-bold text-primary">
+            {formatINR(product.selling_price)}
+          </span>
           {discount > 0 && (
-            <span className="text-xs text-muted-foreground line-through">{formatINR(product.mrp)}</span>
+            <span className="text-xs text-muted-foreground line-through">
+              {formatINR(product.mrp)}
+            </span>
           )}
         </div>
 

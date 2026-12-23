@@ -83,15 +83,27 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Desktop horizontal navigation bar */}
-        <nav aria-label="Primary Categories" className="hidden border-t border-border bg-primary text-primary-foreground md:block">
+        <nav
+          aria-label="Primary Categories"
+          className="hidden border-t border-border bg-primary text-primary-foreground md:block"
+        >
           <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-2.5 text-sm font-medium">
-            <Link to="/" className="transition-colors hover:text-gold">Home</Link>
+            <Link to="/" className="transition-colors hover:text-gold">
+              Home
+            </Link>
             {NAV_CATEGORIES.map((c) => (
-              <Link key={c.slug} to="/c/$category" params={{ category: c.slug }} className="transition-colors hover:text-gold">
+              <Link
+                key={c.slug}
+                to="/c/$category"
+                params={{ category: c.slug }}
+                className="transition-colors hover:text-gold"
+              >
                 {c.label}
               </Link>
             ))}
-            <Link to="/categories" className="transition-colors hover:text-gold">All Brands</Link>
+            <Link to="/categories" className="transition-colors hover:text-gold">
+              All Brands
+            </Link>
           </div>
         </nav>
       </header>
@@ -109,17 +121,21 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
               loading="lazy"
               className="h-14 w-auto"
             />
-            <p className="mt-2 font-display text-2xl font-bold tracking-[0.14em] text-gold">GAJANANA</p>
+            <p className="mt-2 font-display text-2xl font-bold tracking-[0.14em] text-gold">
+              GAJANANA
+            </p>
             <p className="mt-1 text-xs uppercase tracking-[0.16em] text-primary-foreground/75">
               A World of Trusted Brands
             </p>
             <p className="mt-3 text-sm text-primary-foreground/75">
-              Own-inventory multi-brand store by Gajanana Group. Genuine products billed by Sri Gajanana Times,
-              Sri Gajanana Enterprises, and Sri Gajanana Associates.
+              Own-inventory multi-brand store by Gajanana Group. Genuine products billed by Sri
+              Gajanana Times, Sri Gajanana Enterprises, and Sri Gajanana Associates.
             </p>
           </div>
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-gold">Categories</h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-gold">
+              Categories
+            </h3>
             <ul className="mt-3 space-y-2 text-sm text-primary-foreground/80">
               {NAV_CATEGORIES.map((c) => (
                 <li key={c.slug}>
@@ -131,19 +147,21 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
             </ul>
           </div>
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-gold">Popular Brands</h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-gold">
+              Popular Brands
+            </h3>
             <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-primary-foreground/80">
               {(
                 [
-                ["titan", "Titan"],
-                ["timex", "Timex"],
-                ["fossil", "Fossil"],
-                ["fastrack", "Fastrack"],
-                ["police", "Police"],
-                ["tommy-hilfiger", "Tommy Hilfiger"],
-                ["guess", "Guess"],
-                ["prestige", "Prestige"],
-                ["wildcraft", "Wildcraft"],
+                  ["titan", "Titan"],
+                  ["timex", "Timex"],
+                  ["fossil", "Fossil"],
+                  ["fastrack", "Fastrack"],
+                  ["police", "Police"],
+                  ["tommy-hilfiger", "Tommy Hilfiger"],
+                  ["guess", "Guess"],
+                  ["prestige", "Prestige"],
+                  ["wildcraft", "Wildcraft"],
                 ] as const
               ).map(([slug, name]) => (
                 <li key={slug}>
@@ -155,9 +173,12 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
             </ul>
           </div>
           <div>
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-gold">Delivery & Support</h3>
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-gold">
+              Delivery & Support
+            </h3>
             <p className="mt-3 text-sm text-primary-foreground/80">
-              Dedicated Bengaluru delivery by Gajanana Group for serviceable PIN codes. Online payments only (UPI, cards, net banking).
+              Dedicated Bengaluru delivery by Gajanana Group for serviceable PIN codes. Online
+              payments only (UPI, cards, net banking).
             </p>
           </div>
         </div>
@@ -174,10 +195,35 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
         <div className="grid grid-cols-5 py-1.5">
           {[
             { to: "/" as const, label: "Home", icon: Home, active: pathname === "/" },
-            { to: "/categories" as const, label: "Categories", icon: Grid2X2, active: pathname.startsWith("/c/") || pathname === "/categories" || pathname.startsWith("/brand/") },
-            { to: "/wishlist" as const, label: "Wishlist", icon: Heart, badge: wishlistCount, active: pathname === "/wishlist" },
-            { to: "/account" as const, label: "Account", icon: User, active: pathname === "/account" },
-            { to: "/cart" as const, label: "Cart", icon: ShoppingBag, badge: cartCount, active: pathname === "/cart" },
+            {
+              to: "/categories" as const,
+              label: "Categories",
+              icon: Grid2X2,
+              active:
+                pathname.startsWith("/c/") ||
+                pathname === "/categories" ||
+                pathname.startsWith("/brand/"),
+            },
+            {
+              to: "/wishlist" as const,
+              label: "Wishlist",
+              icon: Heart,
+              badge: wishlistCount,
+              active: pathname === "/wishlist",
+            },
+            {
+              to: "/account" as const,
+              label: "Account",
+              icon: User,
+              active: pathname === "/account",
+            },
+            {
+              to: "/cart" as const,
+              label: "Cart",
+              icon: ShoppingBag,
+              badge: cartCount,
+              active: pathname === "/cart",
+            },
           ].map((item) => {
             const Icon = item.icon;
             return (

@@ -5,9 +5,15 @@ export const Route = createFileRoute("/unauthorized")({
   head: () => ({
     meta: [
       { title: "Access Denied – GAJANANA" },
-      { name: "description", content: "This GAJANANA administration area requires an approved admin role." },
+      {
+        name: "description",
+        content: "This GAJANANA administration area requires an approved admin role.",
+      },
       { property: "og:title", content: "Access Denied – GAJANANA" },
-      { property: "og:description", content: "Administrator permission is required for this page." },
+      {
+        property: "og:description",
+        content: "Administrator permission is required for this page.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -25,10 +31,16 @@ function UnauthorizedPage() {
         Your customer account is signed in, but it does not have administrator permission.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Link to="/account" className="rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">
+        <Link
+          to="/account"
+          className="rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+        >
           Go to My Account
         </Link>
-        <Link to="/" className="rounded-md border border-border px-5 py-2.5 text-sm font-semibold text-primary">
+        <Link
+          to="/"
+          className="rounded-md border border-border px-5 py-2.5 text-sm font-semibold text-primary"
+        >
           Return Home
         </Link>
       </div>

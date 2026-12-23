@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeRedirectPath } from "@/lib/auth-utils";
 import { isAdminDemoMode } from "@/lib/admin-demo-mode";
+import { completeCapturedAuthCallback } from "@/lib/capture-auth-callback";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -44,6 +45,10 @@ function CustomerAuthPage() {
   const [error, setError] = React.useState("");
   const [success, setSuccess] = React.useState("");
 
+  function verificationRedirect() {
+    return `${window.location.origin}/auth?redirect=${encodeURIComponent(redirectPath)}`;
+  }
+
   React.useEffect(() => {
     let active = true;
     if (isAdminDemoMode) {
@@ -60,13 +65,72 @@ function CustomerAuthPage() {
         active = false;
       };
     }
-    void supabase.auth.getUser().then(({ data }) => {
-      if (active && data.user) void navigate({ to: redirectPath, replace: true });
-    });
+    void completeCapturedAuthCallback(supabase)
+      .then(async (result) => {
+        if (!active) return;
+        if (result.status === "error") {
+          setError(result.message);
+          return;
+        }
+        if (
+          result.status === "verified" &&
+          (result.type === "recovery" || result.type === "invite")
+        ) {
+          await navigate({ to: "/reset-password", replace: true });
+          return;
+        }
+        const { data } = await supabase.auth.getUser();
+        if (!active) return;
+        if (result.status === "verified" && !data.user) {
+          setMode("sign-in");
+          setSuccess("Your email is verified. Sign in with the same email and password.");
+          return;
+        }
+        if (data.user) {
+          if (result.status === "verified") {
+            setSuccess("Your email is verified. Signing you in…");
+          }
+          await navigate({ to: redirectPath, replace: true });
+        }
+      })
+      .catch(() => {
+        if (active)
+          setError("Your email link could not be verified. Request a new email and try again.");
+      });
     return () => {
       active = false;
     };
   }, [navigate, redirectPath]);
+
+  async function resendVerification() {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Enter your email address first, then resend the verification email.");
+      return;
+    }
+    setPending(true);
+    setError("");
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: normalizedEmail,
+        options: { emailRedirectTo: verificationRedirect() },
+      });
+      if (resendError) {
+        setError(resendError.message);
+        return;
+      }
+      setSuccess("Verification email sent. Open the link in this browser, then sign in.");
+    } catch (resendError) {
+      setError(
+        resendError instanceof Error
+          ? resendError.message
+          : "The verification email could not be sent. Please wait a moment and try again.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function submitEmailPassword(event: React.FormEvent) {
     event.preventDefault();
@@ -103,7 +167,7 @@ function CustomerAuthPage() {
           email: normalizedEmail,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(redirectPath)}`,
+            emailRedirectTo: verificationRedirect(),
           },
         });
         if (signUpError) {
@@ -125,7 +189,7 @@ function CustomerAuthPage() {
         setSuccess(
           data.session
             ? "Your account has been created. Please sign in."
-            : "Account created. Check your email to confirm your address, then sign in.",
+            : "Account created. Open the verification link in this browser, then sign in. Check your spam folder if it does not arrive.",
         );
         return;
       }
@@ -135,16 +199,23 @@ function CustomerAuthPage() {
         password,
       });
       if (signInError) {
-        setError(signInError.message);
+        const unconfirmed = signInError.message.toLowerCase().includes("email not confirmed");
+        setError(
+          unconfirmed
+            ? "Your email is not verified yet. Open the verification link, or resend it below, then sign in."
+            : signInError.message,
+        );
         return;
       }
       setPassword("");
       await navigate({ to: redirectPath, replace: true });
-    } catch {
+    } catch (submitError) {
       setError(
-        mode === "sign-up"
-          ? "Your account could not be created. Please try again."
-          : "Sign-in could not be completed. Check your details and try again.",
+        submitError instanceof Error
+          ? submitError.message
+          : mode === "sign-up"
+            ? "Your account could not be created. Please try again."
+            : "Sign-in could not be completed. Check your details and try again.",
       );
     } finally {
       setPending(false);
@@ -330,6 +401,16 @@ function CustomerAuthPage() {
               </Button>
             </form>
 
+            {!isAdminDemoMode && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void resendVerification()}
+                className="mt-4 w-full text-center text-sm font-semibold text-primary hover:underline disabled:opacity-60"
+              >
+                Resend verification email
+              </button>
+            )}
             <p className="mt-6 text-center text-sm text-muted-foreground">
               {mode === "sign-in" ? "New to GAJANANA?" : "Already have an account?"}{" "}
               <button

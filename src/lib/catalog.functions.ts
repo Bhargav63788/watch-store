@@ -83,9 +83,35 @@ const PRODUCT_SELECT = `
   product_images(id, image_url, alt_text, display_order)
 `;
 
-function mapProduct(row: any): ProductDTO {
+type ProductRow = Pick<
+  Database["public"]["Tables"]["products"]["Row"],
+  | "id"
+  | "sku"
+  | "slug"
+  | "name"
+  | "description"
+  | "mrp"
+  | "selling_price"
+  | "stock_quantity"
+  | "specifications"
+  | "warranty_info"
+  | "is_bestseller"
+  | "is_trending"
+  | "is_new_arrival"
+  | "is_featured"
+  | "is_sample"
+> & {
+  brands: ProductDTO["brand"];
+  categories: ProductDTO["category"];
+  legal_entities: ProductDTO["entity"];
+  product_images: ProductDTO["images"];
+};
+
+function mapProduct(row: ProductRow): ProductDTO {
   const specs =
-    row.specifications && typeof row.specifications === "object" && !Array.isArray(row.specifications)
+    row.specifications &&
+    typeof row.specifications === "object" &&
+    !Array.isArray(row.specifications)
       ? (row.specifications as Record<string, string>)
       : {};
   const images = Array.isArray(row.product_images)
@@ -118,10 +144,26 @@ export const getHomeData = createServerFn({ method: "GET" }).handler(async () =>
   if (isAdminDemoMode) return demoHomeData;
   const sb = createPublicSupabase();
   const [catRes, brandRes, bannerRes, prodRes] = await Promise.all([
-    sb.from("categories").select("id, slug, name, description, image_url, display_order").eq("is_active", true).order("display_order"),
-    sb.from("brands").select("id, slug, name, category_id, description, display_order").eq("is_active", true).order("display_order"),
-    sb.from("banners").select("id, title, subtitle, cta_label, cta_href, image_url, placement, display_order").eq("is_active", true).order("display_order"),
-    sb.from("products").select(PRODUCT_SELECT).eq("is_active", true).order("created_at", { ascending: false }),
+    sb
+      .from("categories")
+      .select("id, slug, name, description, image_url, display_order")
+      .eq("is_active", true)
+      .order("display_order"),
+    sb
+      .from("brands")
+      .select("id, slug, name, category_id, description, display_order")
+      .eq("is_active", true)
+      .order("display_order"),
+    sb
+      .from("banners")
+      .select("id, title, subtitle, cta_label, cta_href, image_url, placement, display_order")
+      .eq("is_active", true)
+      .order("display_order"),
+    sb
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false }),
   ]);
   if (catRes.error) throw new Error(catRes.error.message);
   if (brandRes.error) throw new Error(brandRes.error.message);
@@ -151,12 +193,26 @@ export const getCatalogByCategory = createServerFn({ method: "GET" })
     }
     const sb = createPublicSupabase();
     const [catRes, brandsRes] = await Promise.all([
-      sb.from("categories").select("id, slug, name, description, image_url, display_order").eq("slug", data.categorySlug).eq("is_active", true).maybeSingle(),
-      sb.from("brands").select("id, slug, name, category_id, description, display_order").eq("is_active", true).order("display_order"),
+      sb
+        .from("categories")
+        .select("id, slug, name, description, image_url, display_order")
+        .eq("slug", data.categorySlug)
+        .eq("is_active", true)
+        .maybeSingle(),
+      sb
+        .from("brands")
+        .select("id, slug, name, category_id, description, display_order")
+        .eq("is_active", true)
+        .order("display_order"),
     ]);
     if (catRes.error) throw new Error(catRes.error.message);
     if (!catRes.data) return { category: null, brands: [], products: [] };
-    const prodRes = await sb.from("products").select(PRODUCT_SELECT).eq("category_id", catRes.data.id).eq("is_active", true).order("created_at", { ascending: false });
+    const prodRes = await sb
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("category_id", catRes.data.id)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
     if (prodRes.error) throw new Error(prodRes.error.message);
     return {
       category: catRes.data as CategoryDTO,
@@ -178,10 +234,20 @@ export const getCatalogByBrand = createServerFn({ method: "GET" })
       };
     }
     const sb = createPublicSupabase();
-    const brandRes = await sb.from("brands").select("id, slug, name, category_id, description, display_order").eq("slug", data.brandSlug).eq("is_active", true).maybeSingle();
+    const brandRes = await sb
+      .from("brands")
+      .select("id, slug, name, category_id, description, display_order")
+      .eq("slug", data.brandSlug)
+      .eq("is_active", true)
+      .maybeSingle();
     if (brandRes.error) throw new Error(brandRes.error.message);
     if (!brandRes.data) return { brand: null, products: [] };
-    const prodRes = await sb.from("products").select(PRODUCT_SELECT).eq("brand_id", brandRes.data.id).eq("is_active", true).order("created_at", { ascending: false });
+    const prodRes = await sb
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("brand_id", brandRes.data.id)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
     if (prodRes.error) throw new Error(prodRes.error.message);
     return {
       brand: brandRes.data as BrandDTO,
@@ -209,13 +275,30 @@ export const getProductBySlug = createServerFn({ method: "GET" })
       };
     }
     const sb = createPublicSupabase();
-    const res = await sb.from("products").select(PRODUCT_SELECT).eq("slug", data.slug).eq("is_active", true).maybeSingle();
+    const res = await sb
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("slug", data.slug)
+      .eq("is_active", true)
+      .maybeSingle();
     if (res.error) throw new Error(res.error.message);
     if (!res.data) return { product: null, related: [], sameBrand: [] };
     const product = mapProduct(res.data);
     const [relRes, brandRes] = await Promise.all([
-      sb.from("products").select(PRODUCT_SELECT).eq("category_id", product.category.id).neq("id", product.id).eq("is_active", true).limit(4),
-      sb.from("products").select(PRODUCT_SELECT).eq("brand_id", product.brand.id).neq("id", product.id).eq("is_active", true).limit(4),
+      sb
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("category_id", product.category.id)
+        .neq("id", product.id)
+        .eq("is_active", true)
+        .limit(4),
+      sb
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("brand_id", product.brand.id)
+        .neq("id", product.id)
+        .eq("is_active", true)
+        .limit(4),
     ]);
     return {
       product,
@@ -245,9 +328,21 @@ export const searchCatalog = createServerFn({ method: "GET" })
     }
     const sb = createPublicSupabase();
     const [prodRes, brandsRes, catsRes] = await Promise.all([
-      sb.from("products").select(PRODUCT_SELECT).eq("is_active", true).order("created_at", { ascending: false }),
-      sb.from("brands").select("id, slug, name, category_id, description, display_order").eq("is_active", true).order("display_order"),
-      sb.from("categories").select("id, slug, name, description, image_url, display_order").eq("is_active", true).order("display_order"),
+      sb
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("is_active", true)
+        .order("created_at", { ascending: false }),
+      sb
+        .from("brands")
+        .select("id, slug, name, category_id, description, display_order")
+        .eq("is_active", true)
+        .order("display_order"),
+      sb
+        .from("categories")
+        .select("id, slug, name, description, image_url, display_order")
+        .eq("is_active", true)
+        .order("display_order"),
     ]);
     const all = (prodRes.data ?? []).map(mapProduct);
     const term = (data.q ?? "").trim().toLowerCase();

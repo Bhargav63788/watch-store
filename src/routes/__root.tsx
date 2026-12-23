@@ -19,6 +19,11 @@ import { StorefrontShell } from "@/components/StorefrontShell";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdminDemoMode } from "@/lib/admin-demo-mode";
 import { isAdminPath } from "@/lib/admin-sections";
+import { completeCapturedAuthCallback } from "@/lib/capture-auth-callback";
+import {
+  resolveSupabasePublicConfig,
+  supabasePublicConfigScript,
+} from "@/lib/supabase-public-config";
 
 function NotFoundComponent() {
   return (
@@ -88,13 +93,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "GAJANANA – A World of Trusted Brands" },
       {
         name: "description",
-        content: "Shop genuine watches, sunglasses, Prestige kitchenware, and Wildcraft travel bags from Gajanana Group.",
+        content:
+          "Shop genuine watches, sunglasses, Prestige kitchenware, and Wildcraft travel bags from Gajanana Group.",
       },
       { name: "author", content: "Gajanana Group" },
       { property: "og:title", content: "GAJANANA – A World of Trusted Brands" },
       {
         property: "og:description",
-        content: "Shop genuine watches, sunglasses, Prestige kitchenware, and Wildcraft travel bags from Gajanana Group.",
+        content:
+          "Shop genuine watches, sunglasses, Prestige kitchenware, and Wildcraft travel bags from Gajanana Group.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -121,9 +128,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const supabaseConfig = supabasePublicConfigScript(resolveSupabasePublicConfig());
   return (
     <html lang="en">
       <head>
+        {supabaseConfig ? <script dangerouslySetInnerHTML={{ __html: supabaseConfig }} /> : null}
         <HeadContent />
       </head>
       <body>
@@ -141,11 +150,19 @@ function RootComponent() {
 
   useEffect(() => {
     if (isAdminDemoMode) return;
+    void completeCapturedAuthCallback(supabase);
     const emailLinkType = new URLSearchParams(window.location.hash.slice(1)).get("type");
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user && (event === "PASSWORD_RECOVERY" ||
-        ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && (emailLinkType === "invite" || emailLinkType === "recovery")))) {
-        sessionStorage.setItem("gajanana-password-setup", `${session.user.id}|${Date.now() + 15 * 60 * 1000}`);
+      if (
+        session?.user &&
+        (event === "PASSWORD_RECOVERY" ||
+          ((event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
+            (emailLinkType === "invite" || emailLinkType === "recovery")))
+      ) {
+        sessionStorage.setItem(
+          "gajanana-password-setup",
+          `${session.user.id}|${Date.now() + 15 * 60 * 1000}`,
+        );
       }
       if (event === "SIGNED_OUT") sessionStorage.removeItem("gajanana-password-setup");
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
@@ -158,7 +175,13 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <StoreStateProvider>
-        {adminArea ? <Outlet /> : <StorefrontShell><Outlet /></StorefrontShell>}
+        {adminArea ? (
+          <Outlet />
+        ) : (
+          <StorefrontShell>
+            <Outlet />
+          </StorefrontShell>
+        )}
         <Toaster position="top-center" richColors />
       </StoreStateProvider>
     </QueryClientProvider>

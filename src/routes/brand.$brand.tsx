@@ -18,8 +18,7 @@ export const Route = createFileRoute("/brand/$brand")({
   },
   head: ({ loaderData }) => {
     const title = loaderData?.brand ? `${loaderData.brand.name} – GAJANANA` : "Brand – GAJANANA";
-    const desc =
-      loaderData?.brand?.description ?? "Shop authentic brand collections at GAJANANA.";
+    const desc = loaderData?.brand?.description ?? "Shop authentic brand collections at GAJANANA.";
     return {
       meta: [
         { title },
@@ -34,7 +33,9 @@ export const Route = createFileRoute("/brand/$brand")({
   errorComponent: ({ error }) => (
     <div className="mx-auto max-w-xl px-4 py-16 text-center" role="alert">
       <h1 className="text-2xl font-bold text-primary">Unable to load brand</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{error instanceof Error ? error.message : String(error)}</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {error instanceof Error ? error.message : String(error)}
+      </p>
     </div>
   ),
   notFoundComponent: () => (

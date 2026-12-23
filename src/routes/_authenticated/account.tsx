@@ -21,9 +21,15 @@ export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
     meta: [
       { title: "My Account – GAJANANA" },
-      { name: "description", content: "Manage your GAJANANA customer profile and account session." },
+      {
+        name: "description",
+        content: "Manage your GAJANANA customer profile and account session.",
+      },
       { property: "og:title", content: "My Account – GAJANANA" },
-      { property: "og:description", content: "Your GAJANANA customer profile and account shortcuts." },
+      {
+        property: "og:description",
+        content: "Your GAJANANA customer profile and account shortcuts.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -144,7 +150,9 @@ function AuthenticatedAccountPage() {
     <section className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Customer account</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+            Customer account
+          </p>
           <h1 className="mt-2 text-3xl font-bold text-primary sm:text-4xl">My Account</h1>
         </div>
         <Button type="button" variant="outline" onClick={() => void handleSignOut()}>
@@ -153,14 +161,19 @@ function AuthenticatedAccountPage() {
       </div>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-[1fr_240px]">
-        <form onSubmit={(event) => void saveProfile(event)} className="rounded-lg border border-border bg-card p-5 sm:p-6">
+        <form
+          onSubmit={(event) => void saveProfile(event)}
+          className="rounded-lg border border-border bg-card p-5 sm:p-6"
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary">
               <User className="h-5 w-5" />
             </div>
             <div>
               <h2 className="font-sans text-base font-bold text-primary">Profile details</h2>
-              <p className="text-xs text-muted-foreground">Saved to your secure customer account.</p>
+              <p className="text-xs text-muted-foreground">
+                Saved to your secure customer account.
+              </p>
             </div>
           </div>
 
@@ -179,29 +192,48 @@ function AuthenticatedAccountPage() {
           <dl className="mt-4 space-y-3 text-sm">
             <div>
               <dt className="text-xs font-medium text-muted-foreground">Email</dt>
-              <dd className="mt-0.5 break-words text-foreground">{account.email ?? "Not provided"}</dd>
+              <dd className="mt-0.5 break-words text-foreground">
+                {account.email ?? "Not provided"}
+              </dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-muted-foreground">Mobile</dt>
               <dd className="mt-0.5 text-foreground">{account.profile?.phone ?? "Not provided"}</dd>
             </div>
           </dl>
-          {saveError && <p role="alert" className="mt-4 text-xs text-destructive">{saveError}</p>}
-          {saved && <p role="status" className="mt-4 text-xs font-medium text-primary">Your name has been saved.</p>}
+          {saveError && (
+            <p role="alert" className="mt-4 text-xs text-destructive">
+              {saveError}
+            </p>
+          )}
+          {saved && (
+            <p role="status" className="mt-4 text-xs font-medium text-primary">
+              Your name has been saved.
+            </p>
+          )}
           <Button type="submit" disabled={saving || fullName.trim().length < 2} className="mt-5">
             {saving ? "Saving…" : "Save Name"}
           </Button>
         </form>
 
         <aside className="space-y-3">
-          <Link to="/wishlist" className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 text-sm font-semibold text-primary hover:bg-secondary">
+          <Link
+            to="/wishlist"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 text-sm font-semibold text-primary hover:bg-secondary"
+          >
             <Heart className="h-5 w-5" /> My Wishlist
           </Link>
-          <Link to="/cart" className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 text-sm font-semibold text-primary hover:bg-secondary">
+          <Link
+            to="/cart"
+            className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 text-sm font-semibold text-primary hover:bg-secondary"
+          >
             <ShoppingBag className="h-5 w-5" /> My Cart
           </Link>
           {account.isAdmin && (
-            <Link to="/admin" className="flex items-center gap-3 rounded-lg border border-gold bg-accent p-4 text-sm font-semibold text-primary">
+            <Link
+              to="/admin"
+              className="flex items-center gap-3 rounded-lg border border-gold bg-accent p-4 text-sm font-semibold text-primary"
+            >
               <ShieldCheck className="h-5 w-5" /> Open Admin
             </Link>
           )}
