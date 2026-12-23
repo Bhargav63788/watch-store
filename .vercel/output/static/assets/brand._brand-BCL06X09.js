@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BkSabwWG.js";var t=e(),n=()=>(0,t.jsxs)(`div`,{className:`mx-auto max-w-xl px-4 py-16 text-center`,children:[(0,t.jsx)(`h1`,{className:`text-2xl font-bold text-primary`,children:`Brand not found`}),(0,t.jsx)(`p`,{className:`mt-2 text-sm text-muted-foreground`,children:`This brand page is unavailable.`})]});export{n as notFoundComponent};
